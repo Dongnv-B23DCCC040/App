@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Purple theme colors -->
+    <color name="purple_primary">#7B2CBF</color>
+    <color name="purple_light">#E0B0FF</color>
+    <color name="purple_dark">#5A189A</color>
+
+    <!-- Blue button color -->
+    <color name="blue_button">#4267B2</color>
+
+    <!-- Gray colors -->
+    <color name="gray_border">#E0E0E0</color>
+    <color name="gray_text">#757575</color>
+    <color name="gray_background">#F5F5F5</color>
+
+    <!-- Yellow/Orange gradient for upgrade button -->
+    <color name="yellow_gradient_start">#FFD700</color>
+    <color name="yellow_gradient_end">#FFA500</color>
+
+    <!-- Red color for highlighted items -->
+    <color name="red_highlight">#E53935</color>
+    <color name="red_dark">#C62828</color>
+    <color name="red">#F44336</color>
+</resources>
