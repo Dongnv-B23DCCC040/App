@@ -1,11 +1,27 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 const app = express();
 const PORT = 3000;
 
-// Middleware
+// --- 🛑 BẮT BUỘC PHẢI CÓ ĐOẠN NÀY ĐỂ ĐỌC DỮ LIỆU TỪ ANDROID ---
 app.use(cors());
-app.use(express.json());
+
+// 1. Cho phép đọc dữ liệu JSON
+app.use(express.json()); 
+
+// 2. Cho phép đọc dữ liệu Form (Retrofit @FormUrlEncoded dùng cái này)
+// Nếu thiếu dòng này -> req.body sẽ bị undefined -> Gây lỗi như bạn gặp
+app.use(express.urlencoded({ extended: true })); 
+// -------------------------------------------------------------
+
+// Tạo thư mục uploads nếu chưa có
+if (!fs.existsSync("./uploads")) {
+    fs.mkdirSync("./uploads");
+}
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Dữ liệu mẫu - trong thực tế sẽ kết nối với database
 let topics = [
@@ -46,7 +62,15 @@ let listeningData = [
     { id: 1, topic_id: 1, audio_url: "https://example.com/audio1.mp3", question_text: "Nghe và chọn từ đúng", correct_word: "Dog", wrong_option1: "Cat", wrong_option2: "Bird", wrong_option3: "Fish" }
 ];
 
-// API Routes
+// Dữ liệu người dùng mẫu (trong thực tế sẽ lưu trong database)
+let users = [
+    { id: 1, email: "test@example.com", password: "123456", fullName: "Người dùng Test", username: "testuser", avatar: null, token: "mock_token_123" },
+    { id: 2, email: "admin@example.com", password: "admin123", fullName: "Admin User", username: "admin", avatar: null, token: "mock_token_456" }
+];
+
+// --- ROUTES (Phải đặt SAU đoạn app.use bên trên) ---
+// Authentication routes (sử dụng database)
+app.use("/api/auth", require("./routes/auth.routes"));
 
 // 1. Lấy danh sách chủ đề
 app.get('/api/topics', (req, res) => {
@@ -129,6 +153,9 @@ app.delete('/api/vocab/:id', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server đang chạy tại http://localhost:${PORT}`);
     console.log(`API endpoints:`);
+    console.log(`  POST   /api/auth/register`);
+    console.log(`  POST   /api/auth/login`);
+    console.log(`  POST   /api/auth/google-login`);
     console.log(`  GET    /api/topics`);
     console.log(`  GET    /api/vocab/:id`);
     console.log(`  GET    /api/listening/:id`);

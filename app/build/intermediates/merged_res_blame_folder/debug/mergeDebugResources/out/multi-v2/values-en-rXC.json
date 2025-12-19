@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.flashcardck.app-mergeDebugResources-35:/values-en-rXC/values-en-rXC.xml",
+            "outputFile": "com.example.flashcardck.app-mergeDebugResources-37:/values-en-rXC/values-en-rXC.xml",
             "map": [
                 {
                     "source": "C:\\Users\\MH\\.gradle\\caches\\8.13\\transforms\\d9c904d2fa421da535f52d7e794f2631\\transformed\\appcompat-1.7.1\\res\\values-en-rXC\\values-en-rXC.xml",

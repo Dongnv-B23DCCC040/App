@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.flashcardck.app-mergeDebugResources-35:/values-v23/values-v23.xml",
+            "outputFile": "com.example.flashcardck.app-mergeDebugResources-37:/values-v23/values-v23.xml",
             "map": [
                 {
                     "source": "C:\\Users\\MH\\.gradle\\caches\\8.13\\transforms\\d9c904d2fa421da535f52d7e794f2631\\transformed\\appcompat-1.7.1\\res\\values-v23\\values-v23.xml",

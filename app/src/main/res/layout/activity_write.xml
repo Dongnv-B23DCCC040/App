@@ -118,7 +118,7 @@
                         android:minHeight="56dp"
                         android:hint="Nhập từ vựng..."
                         android:textSize="18sp"
-                        android:textColor="@color/black"
+                        android:textColor="@color/white"
                         android:background="@drawable/bg_answer"
                         android:padding="16dp"
                         android:textColorHint="@color/gray_text"

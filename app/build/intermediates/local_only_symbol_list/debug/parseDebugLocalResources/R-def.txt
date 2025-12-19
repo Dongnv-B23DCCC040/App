@@ -129,6 +129,7 @@ id buttonCheck
 id buttonCreate
 id buttonCreateFolder
 id buttonFacebook
+id buttonFitScreen
 id buttonFlashcards
 id buttonGoogle
 id buttonHideList
@@ -152,6 +153,8 @@ id buttonRegister
 id buttonTest
 id buttonUpgrade
 id buttonWrite
+id buttonZoomIn
+id buttonZoomOut
 id cardBack
 id cardBackContent
 id cardConditional
@@ -166,15 +169,15 @@ id cardPresentTense
 id drawerLayout
 id editTextAnswer
 id editTextConfirmPassword
-id editTextDefinition1
-id editTextDefinition2
+id editTextDefinition
 id editTextEmail
+id editTextExample
 id editTextFolderName
 id editTextPassword
+id editTextPhonetic
 id editTextSetDescription
 id editTextSetTitle
-id editTextTerm1
-id editTextTerm2
+id editTextTerm
 id editTextUsername
 id etCorrectMeaning
 id etEnglishWord
@@ -182,6 +185,7 @@ id etWrongOption1
 id etWrongOption2
 id etWrongOption3
 id feedback_text
+id floatingZoomControls
 id headerBar
 id header_layout
 id imageViewAdd
@@ -189,6 +193,7 @@ id imageViewBack
 id imageViewBookmark
 id imageViewClose
 id imageViewConfirmPasswordToggle
+id imageViewDeleteCard
 id imageViewFullscreen
 id imageViewFullscreenBottom
 id imageViewGroup
@@ -248,9 +253,11 @@ id option1_button
 id option2_button
 id option3_button
 id option4_button
+id progressBar
 id purpleTopBar
 id questionListContainer
 id question_word
+id recyclerViewCards
 id recyclerViewTerms
 id recyclerViewVocab
 id rvTopics
@@ -277,9 +284,10 @@ id textViewForgotPassword
 id textViewFrontWord
 id textViewGrammarContent
 id textViewHint
-id textViewInstruction
 id textViewLogIn
 id textViewLogo
+id textViewNextQuestionNumber
+id textViewNextTerm
 id textViewPassage
 id textViewPhonetic
 id textViewPracticeQuestion
@@ -304,6 +312,7 @@ id textViewTitle
 id textViewTranslation
 id textViewUsername
 id textViewVietnamese
+id textViewZoomLevel
 id timer_text
 id toggleProgress
 id toolbar
@@ -349,6 +358,7 @@ layout activity_topics
 layout activity_write
 layout dialog_add_edit_vocab
 layout dialog_result
+layout item_flashcard_card
 layout item_quiz
 layout item_quiz_highlighted
 layout item_recent_study

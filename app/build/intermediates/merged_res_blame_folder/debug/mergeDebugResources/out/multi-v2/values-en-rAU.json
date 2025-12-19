@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.flashcardck.app-mergeDebugResources-35:/values-en-rAU/values-en-rAU.xml",
+            "outputFile": "com.example.flashcardck.app-mergeDebugResources-37:/values-en-rAU/values-en-rAU.xml",
             "map": [
                 {
                     "source": "C:\\Users\\MH\\.gradle\\caches\\8.13\\transforms\\9c7f48a739e3280baf757f160c4b193a\\transformed\\core-1.16.0\\res\\values-en-rAU\\values-en-rAU.xml",

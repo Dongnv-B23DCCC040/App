@@ -110,6 +110,13 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        // Kiểm tra email phải là Gmail
+        if (!email.toLowerCase().endsWith("@gmail.com")) {
+            editTextEmail.setError("Email phải là địa chỉ Gmail (@gmail.com)");
+            editTextEmail.requestFocus();
+            return;
+        }
+
         if (password.isEmpty()) {
             editTextPassword.setError("Vui lòng nhập mật khẩu");
             editTextPassword.requestFocus();
@@ -118,6 +125,35 @@ public class RegisterActivity extends AppCompatActivity {
 
         if (password.length() < 6) {
             editTextPassword.setError("Mật khẩu phải có ít nhất 6 ký tự");
+            editTextPassword.requestFocus();
+            return;
+        }
+
+        // Kiểm tra mật khẩu có ít nhất 1 ký tự in hoa
+        boolean hasUpperCase = false;
+        for (char c : password.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                hasUpperCase = true;
+                break;
+            }
+        }
+        if (!hasUpperCase) {
+            editTextPassword.setError("Mật khẩu phải có ít nhất 1 ký tự in hoa");
+            editTextPassword.requestFocus();
+            return;
+        }
+
+        // Kiểm tra mật khẩu có ít nhất 1 ký tự đặc biệt
+        boolean hasSpecialChar = false;
+        String specialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+        for (char c : password.toCharArray()) {
+            if (specialChars.indexOf(c) != -1) {
+                hasSpecialChar = true;
+                break;
+            }
+        }
+        if (!hasSpecialChar) {
+            editTextPassword.setError("Mật khẩu phải có ít nhất 1 ký tự đặc biệt (!@#$%^&*...)");
             editTextPassword.requestFocus();
             return;
         }
@@ -134,13 +170,23 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO: Implement actual registration logic here
-        Toast.makeText(this, "Đăng ký thành công!", Toast.LENGTH_SHORT).show();
+        // Đăng ký tài khoản local
+        boolean success = UserManager.registerUser(this, email, username, password);
         
-        // Navigate to login activity after successful registration
-        Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-        startActivity(intent);
-        finish();
+        if (success) {
+            Toast.makeText(this, "Đăng ký thành công!", Toast.LENGTH_SHORT).show();
+            
+            // Navigate to login activity after successful registration
+            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+            // Truyền email để tự động điền vào form đăng nhập
+            intent.putExtra("registered_email", email);
+            startActivity(intent);
+            finish();
+        } else {
+            Toast.makeText(this, "Email này đã được sử dụng!", Toast.LENGTH_SHORT).show();
+            editTextEmail.setError("Email đã tồn tại");
+            editTextEmail.requestFocus();
+        }
     }
 }
 

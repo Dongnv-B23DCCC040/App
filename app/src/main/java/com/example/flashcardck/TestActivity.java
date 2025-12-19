@@ -8,11 +8,15 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ToggleButton;
 
+import com.google.android.material.button.MaterialButton;
+
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,25 +27,32 @@ public class TestActivity extends AppCompatActivity {
     private TextView textViewQuestionNumber;
     private TextView textViewTerm;
     private TextView textViewPhonetic;
-    private Button buttonAnswer1, buttonAnswer2, buttonAnswer3, buttonAnswer4;
-    private TextView textViewDontKnow;
+    private TextView textViewNextTerm;
+    private TextView textViewNextQuestionNumber;
+    private MaterialButton buttonAnswer1, buttonAnswer2, buttonAnswer3, buttonAnswer4;
+    private MaterialButton textViewDontKnow;
     private LinearLayout questionListContainer;
     private View sidebar;
+    private ProgressBar progressBar;
     
     // Bottom controls
-    private ToggleButton toggleProgress;
     private ImageView buttonPreviousBottom, buttonNextBottom;
     private ImageView imageViewPlayBottom, imageViewFullscreenBottom;
     private ImageView imageViewSettingsBottom, imageViewLayoutBottom;
     
+    // Zoom controls
+    private ImageView buttonZoomIn, buttonZoomOut, buttonFitScreen;
+    private TextView textViewZoomLevel;
+    
     private List<VocabularyHelper.Question> questions;
     private int currentQuestionIndex = 0;
     private int totalQuestions = 20;
+    private int answeredCount = 0;
     private boolean isSidebarVisible = true;
-    private boolean isTrackingProgress = false;
     private boolean isFullscreen = false;
     private boolean isPlaying = false;
     private String setTitle = "";
+    private float currentZoom = 1.0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +64,8 @@ public class TestActivity extends AppCompatActivity {
         textViewQuestionNumber = findViewById(R.id.textViewQuestionNumber);
         textViewTerm = findViewById(R.id.textViewTerm);
         textViewPhonetic = findViewById(R.id.textViewPhonetic);
+        textViewNextTerm = findViewById(R.id.textViewNextTerm);
+        textViewNextQuestionNumber = findViewById(R.id.textViewNextQuestionNumber);
         buttonAnswer1 = findViewById(R.id.buttonAnswer1);
         buttonAnswer2 = findViewById(R.id.buttonAnswer2);
         buttonAnswer3 = findViewById(R.id.buttonAnswer3);
@@ -60,15 +73,21 @@ public class TestActivity extends AppCompatActivity {
         textViewDontKnow = findViewById(R.id.textViewDontKnow);
         questionListContainer = findViewById(R.id.questionListContainer);
         sidebar = findViewById(R.id.sidebar);
+        progressBar = findViewById(R.id.progressBar);
         
         // Bottom controls
-        toggleProgress = findViewById(R.id.toggleProgress);
         buttonPreviousBottom = findViewById(R.id.buttonPreviousBottom);
         buttonNextBottom = findViewById(R.id.buttonNextBottom);
         imageViewPlayBottom = findViewById(R.id.imageViewPlayBottom);
         imageViewFullscreenBottom = findViewById(R.id.imageViewFullscreenBottom);
         imageViewSettingsBottom = findViewById(R.id.imageViewSettingsBottom);
         imageViewLayoutBottom = findViewById(R.id.imageViewLayoutBottom);
+        
+        // Zoom controls
+        buttonZoomIn = findViewById(R.id.buttonZoomIn);
+        buttonZoomOut = findViewById(R.id.buttonZoomOut);
+        buttonFitScreen = findViewById(R.id.buttonFitScreen);
+        textViewZoomLevel = findViewById(R.id.textViewZoomLevel);
 
         // Get set title from intent
         Intent intent = getIntent();
@@ -168,12 +187,25 @@ public class TestActivity extends AppCompatActivity {
             }
         });
         
-        // Bottom controls
-        toggleProgress.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            isTrackingProgress = isChecked;
-            Toast.makeText(TestActivity.this, 
-                isChecked ? "Đã bật theo dõi tiến độ" : "Đã tắt theo dõi tiến độ", 
-                Toast.LENGTH_SHORT).show();
+        // Zoom controls
+        buttonZoomIn.setOnClickListener(v -> {
+            currentZoom = Math.min(currentZoom + 0.1f, 2.0f);
+            updateZoomLevel();
+        });
+        
+        buttonZoomOut.setOnClickListener(v -> {
+            currentZoom = Math.max(currentZoom - 0.1f, 0.5f);
+            updateZoomLevel();
+        });
+        
+        buttonFitScreen.setOnClickListener(v -> {
+            currentZoom = 1.0f;
+            updateZoomLevel();
+        });
+        
+        textViewZoomLevel.setOnClickListener(v -> {
+            currentZoom = 1.0f;
+            updateZoomLevel();
         });
         
         buttonPreviousBottom.setOnClickListener(new View.OnClickListener() {
@@ -250,10 +282,10 @@ public class TestActivity extends AppCompatActivity {
             TextView questionNumber = new TextView(this);
             questionNumber.setText(String.valueOf(i + 1));
             questionNumber.setTextSize(16);
-            questionNumber.setTextColor(getResources().getColor(R.color.blue_button));
-            questionNumber.setPadding(16, 12, 16, 12);
+            questionNumber.setPadding(20, 16, 20, 16);
             questionNumber.setClickable(true);
             questionNumber.setFocusable(true);
+            questionNumber.setGravity(android.view.Gravity.CENTER);
             questionNumber.setBackgroundResource(android.R.drawable.list_selector_background);
             
             final int index = i;
@@ -264,11 +296,26 @@ public class TestActivity extends AppCompatActivity {
                         currentQuestionIndex = index;
                         displayQuestion(currentQuestionIndex);
                         updateProgress();
+                        updateQuestionListHighlight();
                     }
                 }
             });
             
             questionListContainer.addView(questionNumber);
+        }
+        updateQuestionListHighlight();
+    }
+    
+    private void updateQuestionListHighlight() {
+        for (int i = 0; i < questionListContainer.getChildCount(); i++) {
+            TextView questionView = (TextView) questionListContainer.getChildAt(i);
+            if (i == currentQuestionIndex) {
+                questionView.setTextColor(getResources().getColor(R.color.white));
+                questionView.setBackgroundColor(getResources().getColor(R.color.purple_primary));
+            } else {
+                questionView.setTextColor(getResources().getColor(R.color.purple_primary));
+                questionView.setBackgroundColor(getResources().getColor(R.color.white));
+            }
         }
     }
 
@@ -287,31 +334,51 @@ public class TestActivity extends AppCompatActivity {
         buttonAnswer3.setText(question.options[2]);
         buttonAnswer4.setText(question.options[3]);
         
+        // Show next question preview
+        if (index + 1 < questions.size()) {
+            VocabularyHelper.Question nextQuestion = questions.get(index + 1);
+            textViewNextQuestionNumber.setText((index + 2) + "/" + totalQuestions);
+            textViewNextTerm.setText(nextQuestion.term + " " + nextQuestion.phonetic);
+        } else {
+            textViewNextQuestionNumber.setText("");
+            textViewNextTerm.setText("Hoàn thành");
+        }
+        
         // Reset button styles
         resetAnswerButtons();
+        updateQuestionListHighlight();
     }
 
     private void resetAnswerButtons() {
-        buttonAnswer1.setBackgroundResource(R.drawable.bg_answer);
-        buttonAnswer2.setBackgroundResource(R.drawable.bg_answer);
-        buttonAnswer3.setBackgroundResource(R.drawable.bg_answer);
-        buttonAnswer4.setBackgroundResource(R.drawable.bg_answer);
+        buttonAnswer1.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
+        buttonAnswer2.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
+        buttonAnswer3.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
+        buttonAnswer4.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
         buttonAnswer1.setTextColor(getResources().getColor(R.color.white));
         buttonAnswer2.setTextColor(getResources().getColor(R.color.white));
         buttonAnswer3.setTextColor(getResources().getColor(R.color.white));
         buttonAnswer4.setTextColor(getResources().getColor(R.color.white));
+        buttonAnswer1.setEnabled(true);
+        buttonAnswer2.setEnabled(true);
+        buttonAnswer3.setEnabled(true);
+        buttonAnswer4.setEnabled(true);
     }
 
-    private void checkAnswer(int selectedIndex, Button selectedButton) {
+    private void checkAnswer(int selectedIndex, MaterialButton selectedButton) {
         VocabularyHelper.Question question = questions.get(currentQuestionIndex);
         boolean isCorrect = (selectedIndex == question.correctAnswer);
         
-        resetAnswerButtons();
+        // Disable all buttons
+        buttonAnswer1.setEnabled(false);
+        buttonAnswer2.setEnabled(false);
+        buttonAnswer3.setEnabled(false);
+        buttonAnswer4.setEnabled(false);
         
         if (isCorrect) {
-            selectedButton.setBackgroundResource(R.drawable.bg_answer_correct);
+            selectedButton.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
             selectedButton.setTextColor(getResources().getColor(R.color.white));
-            Toast.makeText(this, "Đúng rồi!", Toast.LENGTH_SHORT).show();
+            answeredCount++;
+            Toast.makeText(this, "Đúng rồi! ✓", Toast.LENGTH_SHORT).show();
             
             // Move to next question after a delay
             findViewById(R.id.mainContent).postDelayed(new Runnable() {
@@ -319,19 +386,21 @@ public class TestActivity extends AppCompatActivity {
                 public void run() {
                     nextQuestion();
                 }
-            }, 1000);
+            }, 1500);
         } else {
-            selectedButton.setBackgroundResource(R.drawable.bg_answer_wrong);
+            selectedButton.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.red));
             selectedButton.setTextColor(getResources().getColor(R.color.white));
             // Show correct answer
-            Button correctButton = getAnswerButton(question.correctAnswer);
-            correctButton.setBackgroundResource(R.drawable.bg_answer_correct);
+            MaterialButton correctButton = getAnswerButton(question.correctAnswer);
+            correctButton.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
             correctButton.setTextColor(getResources().getColor(R.color.white));
-            Toast.makeText(this, "Sai rồi!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Sai rồi! Đáp án đúng: " + question.options[question.correctAnswer], Toast.LENGTH_LONG).show();
         }
+        
+        updateProgress();
     }
 
-    private Button getAnswerButton(int index) {
+    private MaterialButton getAnswerButton(int index) {
         switch (index) {
             case 0: return buttonAnswer1;
             case 1: return buttonAnswer2;
@@ -343,10 +412,20 @@ public class TestActivity extends AppCompatActivity {
 
     private void showCorrectAnswer() {
         VocabularyHelper.Question question = questions.get(currentQuestionIndex);
-        resetAnswerButtons();
-        Button correctButton = getAnswerButton(question.correctAnswer);
-        correctButton.setBackgroundResource(R.drawable.bg_answer_correct);
+        // Disable all buttons
+        buttonAnswer1.setEnabled(false);
+        buttonAnswer2.setEnabled(false);
+        buttonAnswer3.setEnabled(false);
+        buttonAnswer4.setEnabled(false);
+        
+        MaterialButton correctButton = getAnswerButton(question.correctAnswer);
+        correctButton.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.purple_primary));
         correctButton.setTextColor(getResources().getColor(R.color.white));
+    }
+    
+    private void updateZoomLevel() {
+        textViewZoomLevel.setText(String.format("%.1f:1", currentZoom));
+        // You can implement actual zoom functionality here
     }
 
     private void previousQuestion() {
@@ -407,7 +486,11 @@ public class TestActivity extends AppCompatActivity {
     }
 
     private void updateProgress() {
-        textViewProgress.setText("0/" + totalQuestions + " từ vựng tiếng anh");
+        textViewProgress.setText(answeredCount + "/" + totalQuestions + " từ vựng tiếng anh");
+        if (progressBar != null) {
+            int progress = (int) ((answeredCount * 100.0f) / totalQuestions);
+            progressBar.setProgress(progress);
+        }
     }
 
     private void toggleSidebar() {
