@@ -28,11 +28,13 @@ db.getConnection((err, connection) => {
         console.error('   - Kiểm tra MySQL service: mysql -u root -p');
         console.error('   - Tạo database: CREATE DATABASE flashcard_db;');
         console.error('   - Hoặc cập nhật thông tin trong config/db.js');
-        connection.release();
-        return;
+        console.warn('⚠️  Server vẫn chạy với dữ liệu mẫu (in-memory)');
+        return; // Không release connection vì connection là undefined
     }
     console.log('✅ Đã kết nối thành công với MySQL database!');
-    connection.release();
+    if (connection) {
+        connection.release();
+    }
 });
 
 // Export để sử dụng trong các file khác

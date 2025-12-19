@@ -70,7 +70,14 @@ let users = [
 
 // --- ROUTES (Phải đặt SAU đoạn app.use bên trên) ---
 // Authentication routes (sử dụng database)
-app.use("/api/auth", require("./routes/auth.routes"));
+// Lưu ý: Nếu database chưa kết nối được, các route này sẽ báo lỗi khi được gọi
+try {
+    app.use("/api/auth", require("./routes/auth.routes"));
+    console.log("✅ Authentication routes đã được load");
+} catch (error) {
+    console.warn("⚠️  Cảnh báo: Không thể load authentication routes:", error.message);
+    console.warn("   Server vẫn chạy với dữ liệu mẫu (in-memory)");
+}
 
 // 1. Lấy danh sách chủ đề
 app.get('/api/topics', (req, res) => {
